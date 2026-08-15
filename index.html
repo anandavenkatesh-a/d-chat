@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D-Chat — Messaging that doesn't know who you are</title>
+<meta name="description" content="Private, end-to-end encrypted messaging over Tor. No phone number, no email, no account. Open source and independently verifiable.">
+<!-- No external fonts, no analytics, no tracking. This page practices what it advertises. -->
+<style>
+  :root {
+    --bg: #0A0A0F;
+    --bg-card: #14141F;
+    --bg-card-hover: #181826;
+    --border: rgba(255,255,255,0.08);
+    --border-bright: rgba(108,99,255,0.35);
+    --purple: #6C63FF;
+    --purple-light: #A78BFA;
+    --purple-dim: rgba(108,99,255,0.12);
+    --text: #F2F2F7;
+    --text-dim: #9A9AB0;
+    --text-faint: #5C5C74;
+    --amber: #FCD34D;
+    --green: #34D399;
+    --mono: 'SF Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(108,99,255,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 400px at 85% 15%, rgba(167,139,250,0.06), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  a { color: var(--purple-light); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--purple-light); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  code, .mono { font-family: var(--mono); }
+
+  /* ---------- Nav ---------- */
+  nav { padding: 28px 0; }
+  nav .wrap { display: flex; justify-content: space-between; align-items: center; max-width: 1040px; }
+  .brand { font-weight: 700; font-size: 17px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+  .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--purple); box-shadow: 0 0 12px var(--purple); }
+  .nav-links { display: flex; gap: 28px; font-size: 14px; color: var(--text-dim); }
+  .nav-links a { color: var(--text-dim); }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+  /* ---------- Hero ---------- */
+  header.hero { padding: 72px 0 56px; max-width: 1040px; margin: 0 auto; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 12.5px; color: var(--purple-light);
+    letter-spacing: 0.02em; margin-bottom: 22px; display: flex; align-items: center; gap: 10px;
+  }
+  .eyebrow::before { content: ''; width: 20px; height: 1px; background: var(--purple-light); opacity: 0.5; }
+
+  h1 {
+    font-size: clamp(34px, 5.5vw, 56px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    max-width: 720px;
+  }
+  h1 .accent { color: var(--purple-light); }
+
+  .hero-sub {
+    margin-top: 22px;
+    font-size: 18px;
+    color: var(--text-dim);
+    max-width: 560px;
+  }
+
+  .hero-actions { display: flex; gap: 14px; margin-top: 36px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 14px 24px; border-radius: 12px;
+    font-size: 15px; font-weight: 600;
+    border: 1px solid transparent; cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn-primary { background: var(--purple); color: #fff; }
+  .btn-primary:hover { background: #7B72FF; }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover { border-color: var(--border-bright); background: var(--purple-dim); }
+  .btn small { opacity: 0.7; font-weight: 400; }
+
+  /* ---------- Verification receipt (signature element) ---------- */
+  .receipt {
+    margin-top: 48px;
+    max-width: 560px;
+    background: var(--bg-card);
+    border: 1px dashed rgba(108,99,255,0.3);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .receipt-head {
+    padding: 12px 18px;
+    border-bottom: 1px dashed rgba(108,99,255,0.2);
+    font-family: var(--mono); font-size: 12px; color: var(--text-faint);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .receipt-head .live { color: var(--green); display: flex; align-items: center; gap: 6px; }
+  .receipt-head .live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .receipt-body { padding: 16px 18px; font-family: var(--mono); font-size: 12.5px; }
+  .receipt-row { display: flex; gap: 14px; padding: 5px 0; }
+  .receipt-row .k { color: var(--text-faint); min-width: 92px; flex-shrink: 0; }
+  .receipt-row .v { color: var(--purple-light); word-break: break-all; }
+  .receipt-foot {
+    padding: 12px 18px; border-top: 1px dashed rgba(108,99,255,0.2);
+    font-size: 12px; color: var(--text-faint);
+  }
+  .receipt-foot a { font-family: var(--sans); }
+
+  /* ---------- Sections ---------- */
+  section { padding: 64px 0; max-width: 1040px; margin: 0 auto; }
+  section.tight { padding: 48px 0; }
+  .section-label {
+    font-family: var(--mono); font-size: 12.5px; color: var(--purple-light);
+    margin-bottom: 14px; letter-spacing: 0.02em;
+  }
+  h2 { font-size: clamp(24px, 3.5vw, 32px); font-weight: 800; letter-spacing: -0.02em; max-width: 620px; }
+  .section-sub { color: var(--text-dim); margin-top: 12px; max-width: 560px; font-size: 15.5px; }
+
+  /* ---------- Feature grid ---------- */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 36px; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .card:hover { border-color: var(--border-bright); background: var(--bg-card-hover); }
+  .card .icon { font-size: 20px; margin-bottom: 12px; display: block; }
+  .card h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 6px; }
+  .card p { font-size: 13.5px; color: var(--text-dim); line-height: 1.55; }
+
+  /* ---------- Honesty section ---------- */
+  .honesty {
+    background: rgba(252,211,77,0.04);
+    border: 1px solid rgba(252,211,77,0.18);
+    border-radius: 16px; padding: 32px;
+    margin-top: 36px;
+  }
+  .honesty-item { padding: 14px 0; border-bottom: 1px solid rgba(252,211,77,0.1); }
+  .honesty-item:last-child { border-bottom: none; }
+  .honesty-item h4 { font-size: 14.5px; font-weight: 700; color: var(--amber); margin-bottom: 5px; }
+  .honesty-item p { font-size: 13.5px; color: var(--text-dim); }
+
+  /* ---------- Steps (real sequence, numbering justified) ---------- */
+  .steps { margin-top: 36px; }
+  .step { display: flex; gap: 18px; padding: 18px 0; border-top: 1px solid var(--border); }
+  .step:last-child { border-bottom: 1px solid var(--border); }
+  .step-num {
+    font-family: var(--mono); font-size: 13px; color: var(--purple-light);
+    width: 28px; flex-shrink: 0; padding-top: 2px;
+  }
+  .step-body h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .step-body p { font-size: 13.5px; color: var(--text-dim); }
+  .step-body code {
+    background: rgba(108,99,255,0.1); color: var(--purple-light);
+    padding: 2px 7px; border-radius: 5px; font-size: 12.5px;
+  }
+
+  /* ---------- Footer ---------- */
+  footer { border-top: 1px solid var(--border); padding: 40px 0 56px; margin-top: 40px; }
+  .footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
+  .footer-links { display: flex; gap: 22px; font-size: 13.5px; }
+  .footer-note { font-size: 12.5px; color: var(--text-faint); margin-top: 20px; }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .footer-grid { flex-direction: column; }
+    .nav-links { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="brand-dot"></span>D-Chat</div>
+    <div class="nav-links">
+      <a href="#verify">Verify</a>
+      <a href="#how">How it works</a>
+      <a href="#honest">Limitations</a>
+      <a href="https://github.com/anandavenkatesh-a/d-chat-react">Source</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap" style="max-width:100%; padding:0;">
+    <div class="eyebrow">OPEN SOURCE · ANDROID · NO ACCOUNT REQUIRED</div>
+    <h1>Messaging that doesn't<br>know <span class="accent">who you are.</span></h1>
+    <p class="hero-sub">
+      End-to-end encrypted chat routed entirely through Tor. No phone number,
+      no email, no server that can see your IP. Your identity is a key you
+      hold — not a record we keep.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#download" class="btn btn-primary">
+        Download APK <small>v1.0.0</small>
+      </a>
+      <a href="https://github.com/anandavenkatesh-a/d-chat-react" class="btn btn-ghost">
+        Read the source
+      </a>
+    </div>
+
+    <div class="receipt">
+      <div class="receipt-head">
+        <span>verify_release.sh</span>
+        <span class="live">signed &amp; reproducible</span>
+      </div>
+      <div class="receipt-body">
+        <div class="receipt-row"><span class="k">$ sha256sum</span><span class="v">d-chat-v1.0.0.apk</span></div>
+        <div class="receipt-row"><span class="k">file</span><span class="v">&lt;see release page&gt;</span></div>
+        <div class="receipt-row"><span class="k">signer</span><span class="v">ee7e6a6d1650…c2a543</span></div>
+      </div>
+      <div class="receipt-foot">
+        Every release is checked against this fingerprint before it's published. <a href="#verify">See how to check it yourself →</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="section-label">// what this actually does</div>
+  <h2>Four things, each independently true.</h2>
+  <p class="section-sub">Not marketing claims — properties you can verify by reading the code linked at the bottom of this page.</p>
+
+  <div class="grid">
+    <div class="card">
+      <span class="icon">🔑</span>
+      <h3>No personal data to register</h3>
+      <p>Your identity is a cryptographic keypair generated on your device the first time you open the app. No phone number, no email, no username.</p>
+    </div>
+    <div class="card">
+      <span class="icon">🔒</span>
+      <h3>Messages are end-to-end encrypted</h3>
+      <p>The relay only ever holds encrypted ciphertext, and only briefly, to deliver to a recipient who's currently offline. It cannot read your messages.</p>
+    </div>
+    <div class="card">
+      <span class="icon">🕸️</span>
+      <h3>Routed through Tor, always</h3>
+      <p>Every connection goes through a Tor hidden service. The relay never sees your IP address — not approximately, not ever.</p>
+    </div>
+    <div class="card">
+      <span class="icon">💾</span>
+      <h3>Backups you control</h3>
+      <p>Export an encrypted backup, protected by a password run through Argon2 — the same class of key derivation used to protect crypto wallets.</p>
+    </div>
+  </div>
+</section>
+
+<section id="honest" class="tight">
+  <div class="section-label">// what this doesn't do</div>
+  <h2>The honest limitations.</h2>
+  <p class="section-sub">A privacy tool that hides its weaknesses is worse than one that states them. Here's what D-Chat does not yet protect against.</p>
+
+  <div class="honesty">
+    <div class="honesty-item">
+      <h4>No forward secrecy yet</h4>
+      <p>Keys are currently static. If a private key were ever compromised, past messages could theoretically be decrypted retroactively. A rotating-key scheme is planned but not yet built.</p>
+    </div>
+    <div class="honesty-item">
+      <h4>Tor usage is detectable, even if its contents aren't</h4>
+      <p>A capable network observer can generally tell a device is using Tor, even though they can't see what's inside that connection or where it's ultimately going. If Tor itself is risky to use in your situation, that risk applies here too.</p>
+    </div>
+    <div class="honesty-item">
+      <h4>The relay is currently a single operator</h4>
+      <p>One deployment currently runs the relay. It can't read your messages or see your IP, but it can observe connection timing and which device IDs talk to which. This is not yet a decentralized network.</p>
+    </div>
+  </div>
+</section>
+
+<section id="verify">
+  <div class="section-label">// verification, step by step</div>
+  <h2>Don't trust this page. Check it yourself.</h2>
+  <p class="section-sub">A real sequence, in order — each step depends on the one before it.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <h4>Download the APK from the release page</h4>
+        <p>Get it directly from <a href="#download">GitHub Releases</a> below — not a mirror, not a third-party store.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <h4>Check the file wasn't corrupted or swapped</h4>
+        <p>Run <code>sha256sum d-chat-vX.X.X.apk</code> and compare it against the checksum published on that release's page.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <h4>Check it's genuinely from the same source as last time</h4>
+        <p>Run <code>apksigner verify --print-certs d-chat-vX.X.X.apk</code> and compare the SHA-256 signer fingerprint against the one in the receipt above — this value stays the same across every release.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <h4>Read the code that built it</h4>
+        <p>The app and relay source are both public. Nothing here depends on trusting a claim you can't check.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="tight">
+  <div class="section-label">// get it</div>
+  <h2>Latest release</h2>
+  <p class="section-sub">
+    Full changelog and every past version live on GitHub Releases — checksums
+    and signing details are published alongside each one.
+  </p>
+  <div class="hero-actions" style="margin-top:28px;">
+    <a href="https://github.com/anandavenkatesh-a/d-chat-react/releases/latest" class="btn btn-primary">
+      View releases on GitHub
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-links">
+        <a href="https://github.com/anandavenkatesh-a/d-chat-react">App source</a>
+        <a href="https://github.com/anandavenkatesh-a/d-chat-relay-server">Relay source</a>
+        <a href="https://github.com/anandavenkatesh-a/d-chat-react/issues">Report a bug</a>
+      </div>
+      <div class="footer-links">
+        <span style="color:var(--text-faint)">Android only, for now</span>
+      </div>
+    </div>
+    <p class="footer-note">
+      This page loads nothing from anywhere else — no fonts, no analytics, no
+      trackers. What you see is everything it does.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
