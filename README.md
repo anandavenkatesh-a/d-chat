@@ -4,8 +4,8 @@ Private, end-to-end encrypted messaging routed through Tor. No phone number,
 no email, no account — your identity is a cryptographic key generated on
 your own device.
 
-**[Download the latest release →](https://github.com/anandavenkatesh-a/d-chat-react/releases/latest)**
-**[Landing page →](https://anandavenkatesh-a.github.io/d-chat/)** *(update once GitHub Pages is live)*
+- **[Latest release →](https://github.com/anandavenkatesh-a/d-chat-react/releases/latest)**
+- **[Landing page →](https://anandavenkatesh-a.github.io/d-chat/)**
 
 ---
 
