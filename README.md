@@ -78,4 +78,4 @@ Version history across the app and relay: [`CHANGELOG.md`](./CHANGELOG.md)
 
 ## License
 
-*(add your chosen license here)*
+[View license](./LICENSE.md)
