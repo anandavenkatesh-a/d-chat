@@ -5,7 +5,7 @@ no email, no account — your identity is a cryptographic key generated on
 your own device.
 
 **[Download the latest release →](https://github.com/anandavenkatesh-a/d-chat-react/releases/latest)**
-**[Landing page →](https://anandavenkatesh-a.github.io/d-chat-landing/)** *(update once GitHub Pages is live)*
+**[Landing page →](https://anandavenkatesh-a.github.io/d-chat/)** *(update once GitHub Pages is live)*
 
 ---
 
@@ -71,7 +71,6 @@ interested in contributing that.
 ## Community & bug reports
 
 - **Bug reports**: [GitHub Issues](https://github.com/anandavenkatesh-a/d-chat-react/issues) on the app repo
-- **Discord**: *(add invite link once created)* — announcements, feature discussion, and an alternative place to report issues if you'd rather not use GitHub
 
 ## Changelog
 
